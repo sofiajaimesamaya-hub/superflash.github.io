@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SuperFlash — Energía Solar</title>
+<style>
+  :root{
+    --verde:#28a745;
+    --negro:#111111;
+    --amarillo:#FFD700;
+    --blanco:#ffffff;
+    --gris:#f6f7f8;
+    --borde:#e6e6e6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif; color:#222; background:var(--gris)}
+  h1,h2,h3{color:var(--verde); margin:0 0 14px}
+  p{line-height:1.6; margin:0 0 12px}
+  a{text-decoration:none; color:inherit}
+
+  /* NAV (sticky, simplificado) */
+  .nav{
+    position:sticky; top:0; z-index:1000;
+    background:var(--negro); color:var(--blanco);
+    border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  .nav__inner{max-width:1200px; margin:0 auto; padding:12px 18px; display:flex; align-items:center; gap:14px}
+  .logo{color:var(--verde); font-weight:800}
+  .nav__tabs{margin-left:auto; display:flex; gap:14px; flex-wrap:wrap; overflow:auto; scrollbar-width:none}
+  .nav__tabs::-webkit-scrollbar{display:none}
+  .tablink{
+    border:none; background:transparent; color:#fff; padding:8px 10px; border-radius:8px; cursor:pointer; white-space:nowrap; font-weight:600
+  }
+  .tablink:hover{background:rgba(255,255,255,.12)}
+  .tablink.active{background:var(--verde); color:#fff}
+  .hamb{display:none; margin-left:auto; font-size:1.4rem; cursor:pointer}
+
+  /* SECCIONES */
+  .section{display:none; padding:32px 18px; min-height:70vh}
+  .section.active{display:block}
+  .container{max-width:1200px; margin:0 auto}
+
+  /* INICIO */
+  .hero{
+    background:linear-gradient(135deg, var(--verde) 0%, var(--negro) 70%);
+    color:#fff; border-radius:14px; padding:60px 24px; position:relative; overflow:hidden
+  }
+  .hero__title{color:#fff; font-size:2.2rem; margin-bottom:8px}
+  .hero__lead{opacity:.95}
+  .hero__cta{display:inline-block; margin-top:16px; background:var(--amarillo); color:var(--negro); padding:12px 18px; border-radius:10px; font-weight:800}
+  .grid{display:grid; gap:18px}
+  @media(min-width:768px){ .cols-2{grid-template-columns:1fr 1fr} .cols-3{grid-template-columns:repeat(3,1fr)} }
+  .card{
+    background:#fff; border:1px solid var(--borde); border-radius:12px; padding:18px; box-shadow:0 2px 6px rgba(0,0,0,.06)
+  }
+  .highlight{background:#0f1a10; color:#e6ffe9; border:1px solid #203b23}
+
+  /* BLOQUES GENERALES */
+  .box{background:#fff; border:1px solid var(--borde); border-radius:12px; padding:18px; box-shadow:0 1px 5px rgba(0,0,0,.05)}
+  .muted{opacity:.85}
+
+  /* CALCULADORA */
+  .inputs-grid{display:grid; gap:12px}
+  @media(min-width:640px){ .inputs-grid{grid-template-columns:repeat(2,1fr)} }
+  label{font-weight:600; display:block; margin:6px 0}
+  input, select{
+    width:100%; padding:10px 12px; border:1px solid #cfcfcf; border-radius:10px; font-size:1rem; background:#fff
+  }
+  .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+  .btn{
+    display:inline-block; padding:12px 14px; border:none; border-radius:10px; cursor:pointer; font-weight:800
+  }
+  .btn.primary{background:var(--verde); color:#fff}
+  .btn.primary:hover{filter:brightness(1.05)}
+  .btn.ghost{background:transparent; border:1px solid var(--verde); color:var(--verde)}
+  .pill{display:inline-block; background:#edfced; color:#206c2a; padding:6px 10px; border-radius:999px; font-size:.9rem; font-weight:700}
+
+  /* PRODUCTOS */
+  .productos{display:grid; gap:18px}
+  @media(min-width:900px){ .productos{grid-template-columns:repeat(3,1fr)} }
+  .producto img{width:100%; height:180px; object-fit:cover; border-radius:10px; border:1px solid var(--borde)}
+  .precio{font-weight:900; color:var(--verde)}
+  .carrito-items li{display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #eee}
+
+  /* JUEGO */
+  .game-box{display:grid; gap:14px}
+  @media(min-width:900px){ .game-cols{grid-template-columns:1.1fr .9fr} }
+  .score{font-weight:800}
+
+  /* BLOG */
+  .post{display:grid; gap:14px; grid-template-columns:120px 1fr; align-items:center}
+  .post img{width:120px; height:80px; object-fit:cover; border-radius:10px; border:1px solid var(--borde)}
+
+  /* FAQ */
+  .faq{display:grid; gap:12px}
+  .faq-item{background:#fff; border:1px solid var(--borde); border-radius:12px; overflow:hidden}
+  .faq-q{width:100%; text-align:left; padding:14px 16px; background:#fff; border:none; font-weight:800; cursor:pointer}
+  .faq-a{display:none; padding:0 16px 16px}
+  .faq-item.active .faq-a{display:block}
+  .faq-item.active .faq-q{background:#f7fff7}
+
+  /* FOOTER */
+  footer{margin-top:40px; background:var(--negro); color:var(--verde); text-align:center; padding:22px 18px}
+
+  /* Responsive nav (hamburguesa) */
+  @media(max-width:980px){
+    .nav__tabs{display:none}
+    .hamb{display:block; color:#fff}
+    .nav__tabs.show{display:flex; flex-direction:column; width:100%; margin-top:10px}
+    .nav__inner{flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav__inner">
+    <div class="logo">☀️ SuperFlash</div>
+    <button class="hamb" id="hamb">☰</button>
+    <div class="nav__tabs" id="tabs">
+      <button class="tablink active" data-tab="inicio">Inicio</button>
+      <button class="tablink" data-tab="sobre">Sobre Nosotros</button>
+      <button class="tablink" data-tab="calculadora">Calculadora</button>
+      <button class="tablink" data-tab="juego">Juego</button>
+      <button class="tablink" data-tab="productos">Productos</button>
+      <button class="tablink" data-tab="blog">Blog</button>
+      <button class="tablink" data-tab="faq">FAQ</button>
+      <button class="tablink" data-tab="contacto">Contacto</button>
+    </div>
+  </div>
+</div>
+
+<!-- INICIO -->
+<section id="inicio" class="section active">
+  <div class="container">
+    <div class="hero">
+      <h1 class="hero__title">Iluminamos tu futuro con energía solar</h1>
+      <p class="hero__lead">Aprende, calcula tu ahorro y elige soluciones solares confiables. Todo en un solo lugar, con información clara y herramientas interactivas.</p>
+      <a href="#calculadora" class="hero__cta" data-goto="calculadora">Probar calculadora</a>
+    </div>
+
+    <div class="grid cols-3" style="margin-top:18px">
+      <div class="card">
+        <h3>Educación clara</h3>
+        <p>Contenido directo, sin tecnicismos innecesarios. Decisiones basadas en datos reales.</p>
+      </div>
+      <div class="card">
+        <h3>Ahorro real</h3>
+        <p>Estima tu ahorro mensual en COP, tiempo de retorno y tamaño de sistema recomendado.</p>
+      </div>
+      <div class="card">
+        <h3>Compra segura</h3>
+        <p>Explora kits, inversores y soluciones con soporte. Carrito de compras simulado.</p>
+      </div>
+    </div>
+
+    <div class="card highlight" style="margin-top:18px">
+      <h3 style="color:#9cffad">¿Cómo funciona?</h3>
+      <ol class="muted" style="line-height:1.8; margin-left:18px">
+        <li>Ingresa tu <b>consumo</b> y <b>tarifa</b> en la calculadora (Básico o Avanzado).</li>
+        <li>Revisa el <b>ahorro estimado</b> y el tamaño sugerido del sistema.</li>
+        <li>Compara opciones en <b>Productos</b> y agrega al carrito (simulado).</li>
+        <li>¿Tienes dudas? Visita <b>FAQ</b> o escríbenos en <b>Contacto</b>.</li>
+      </ol>
+    </div>
+
+    <div class="grid cols-2" style="margin-top:18px">
+      <div class="card">
+        <h3>Atajos</h3>
+        <div class="row" style="gap:8px">
+          <a class="pill" data-goto="calculadora" href="#calculadora">Calculadora</a>
+          <a class="pill" data-goto="juego" href="#juego">Juego</a>
+          <a class="pill" data-goto="productos" href="#productos">Productos</a>
+          <a class="pill" data-goto="faq" href="#faq">FAQ</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Nota rápida</h3>
+        <p class="muted">Los resultados son orientativos; los valores reales dependen de tu ubicación, radiación solar y perfil de uso.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOBRE NOSOTROS -->
+<section id="sobre" class="section">
+  <div class="container">
+    <div class="grid cols-3">
+      <div class="card">
+        <h2>Misión</h2>
+        <p>Desarrollar e implementar una plataforma informativa y comercial que distribuya soluciones solares y ofrezca herramientas interactivas para calcular el ahorro energético y los beneficios ambientales, fomentando la adopción de tecnologías renovables en Colombia.</p>
+      </div>
+      <div class="card">
+        <h2>Visión</h2>
+        <p>Consolidar a SuperFlash como un espacio de referencia en educación y acceso a energías limpias, promoviendo un cambio cultural hacia prácticas energéticas eficientes y sostenibles.</p>
+      </div>
+      <div class="card">
+        <h2>Objetivos</h2>
+        <ul class="muted" style="padding-left:18px">
+          <li>Información verídica y clara.</li>
+          <li>Decisiones basadas en datos reales.</li>
+          <li>Impulso a tecnologías renovables en entornos urbanos y rurales.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULADORA -->
+<section id="calculadora" class="section">
+  <div class="container">
+    <h2>Calculadora de ahorro</h2>
+    <div class="box" style="margin-bottom:12px">
+      <h3>Instrucciones</h3>
+      <ul class="muted" style="padding-left:18px; line-height:1.8">
+        <li>En <b>Básico</b>, ingresa tu consumo mensual (kWh) y tarifa (COP/kWh). Asumimos un 60% de sustitución con solar.</li>
+        <li>En <b>Avanzado</b>, puedes definir capacidad del sistema (kW) y HSP (horas sol pico/día) para estimar generación.</li>
+        <li>El resultado muestra <b>ahorro mensual (COP)</b> y una guía de <b>tamaño sugerido</b>.</li>
+      </ul>
+    </div>
+
+    <div class="box">
+      <div class="row" style="justify-content:space-between">
+        <span class="pill">Modo Básico</span>
+        <button class="btn ghost" id="toggleModo">Cambiar a Avanzado</button>
+      </div>
+
+      <!-- MODO BÁSICO -->
+      <div id="basico">
+        <div class="inputs-grid" style="margin-top:10px">
+          <div>
+            <label for="consumoMes">Consumo mensual (kWh)</label>
+            <input type="number" id="consumoMes" placeholder="Ej: 300">
+          </div>
+          <div>
+            <label for="tarifaKwh">Tarifa (COP/kWh)</label>
+            <input type="number" id="tarifaKwh" placeholder="Ej: 920">
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn primary" onclick="calcularBasico()">Calcular ahorro</button>
+        </div>
+        <div id="salidaBasico" class="muted" style="margin-top:12px"></div>
+      </div>
+
+      <!-- MODO AVANZADO -->
+      <div id="avanzado" style="display:none; margin-top:12px">
+        <div class="inputs-grid">
+          <div>
+            <label for="capacidadKw">Capacidad del sistema (kW)</label>
+            <input type="number" id="capacidadKw" placeholder="Ej: 3.0">
+          </div>
+          <div>
+            <label for="hsp">HSP (horas sol pico/día)</label>
+            <input type="number" id="hsp" step="0.1" placeholder="Ej: 4.5">
+          </div>
+          <div>
+            <label for="autoconsumo">% autoconsumo (0–100)</label>
+            <input type="number" id="autoconsumo" value="80">
+          </div>
+          <div>
+            <label for="tarifaKwh2">Tarifa (COP/kWh)</label>
+            <input type="number" id="tarifaKwh2" placeholder="Ej: 920">
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn primary" onclick="calcularAvanzado()">Calcular (Avanzado)</button>
+        </div>
+        <div id="salidaAvanzado" class="muted" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- JUEGO (Instalador Solar) -->
+<section id="juego" class="section">
+  <div class="container">
+    <h2>Juego: Instalador Solar</h2>
+    <div class="box game-box">
+      <p class="muted">Toma decisiones para “instalar” un sistema y maximiza la generación. ¡Gana puntos por buenas elecciones!</p>
+      <div class="grid game-cols" style="margin-top:8px">
+        <div class="card">
+          <label>Ciudad (aprox. HSP)</label>
+          <select id="ciudad">
+            <option value="Bucaramanga|4.8">Bucaramanga (~4.8 HSP)</option>
+            <option value="Bogotá|4.2">Bogotá (~4.2 HSP)</option>
+            <option value="Medellín|4.6">Medellín (~4.6 HSP)</option>
+            <option value="Cali|5.0">Cali (~5.0 HSP)</option>
+            <option value="La Guajira|5.5">La Guajira (~5.5 HSP)</option>
+          </select>
+
+          <label>Orientación del techo</label>
+          <select id="orientacion">
+            <option>Sur</option>
+            <option>Este</option>
+            <option>Oeste</option>
+            <option>Norte</option>
+          </select>
+
+          <label>Inclinación (°)</label>
+          <select id="inclinacion">
+            <option value="0">0° (plano)</option>
+            <option value="7">7° (latitud Bucaramanga)</option>
+            <option value="15">15°</option>
+            <option value="30">30°</option>
+          </select>
+
+          <label>Sombreado</label>
+          <select id="sombra">
+            <option>Bajo</option>
+            <option>Medio</option>
+            <option>Alto</option>
+          </select>
+
+          <label>Tamaño del sistema (kW)</label>
+          <input type="number" id="sizeKw" placeholder="Ej: 3.0">
+
+          <button class="btn primary" style="margin-top:8px" onclick="simularJuego()">Simular</button>
+        </div>
+
+        <div class="card">
+          <h3>Resultado</h3>
+          <p id="juegoOut" class="muted">Ajusta los parámetros y simula.</p>
+          <p class="score" id="puntajeJuego"></p>
+          <p class="muted" style="margin-top:8px">Tips: En el hemisferio norte, orientaciones hacia <b>Sur</b> suelen ser mejores; inclinar cerca de la latitud local ayuda.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTOS -->
+<section id="productos" class="section">
+  <div class="container">
+    <h2>Productos</h2>
+    <div class="productos" style="margin-top:12px">
+      <div class="card producto">
+        <img src="https://m.media-amazon.com/images/I/71Ow4WrLPUL._AC_SL1500_.jpg" alt="Cargador solar portátil">
+        <h3>Cargador Solar Portátil</h3>
+        <p>Para celulares y dispositivos pequeños. Resistente y compacto.</p>
+        <p class="precio">$80,000 COP</p>
+        <button class="btn ghost" onclick="addCart('Cargador Solar Portátil',120000)">Añadir al carrito</button>
+      </div>
+      <div class="card producto">
+        <img src="https://http2.mlstatic.com/D_NQ_NP_888867-MCO90242544610_082025-O.webp" alt="Kit solar residencial">
+        <h3>Kit Solar Residencial 3 kW</h3>
+        <p>Paneles, inversor e instalación básica. Ideal para hogar.</p>
+        <p class="precio">$3,500,000 COP</p>
+        <button class="btn ghost" onclick="addCart('Kit Solar Residencial 3 kW',3500000)">Añadir al carrito</button>
+      </div>
+      <div class="card producto">
+        <img src="https://media.falabella.com/falabellaCO/129879203_01/w=1500,h=1500,fit=pad" alt="Lámpara solar LED">
+        <h3>Lámpara Solar LED Exterior</h3>
+        <p>Iluminación autónoma con batería recargable.</p>
+        <p class="precio">$180,000 COP</p>
+        <button class="btn ghost" onclick="addCart('Lámpara Solar LED',80000)">Añadir al carrito</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h3>🛒 Carrito</h3>
+      <ul id="carrito" class="carrito-items" style="list-style:none; padding-left:0"></ul>
+      <p><b>Total:</b> <span id="totalCart">0</span> COP</p>
+      <div class="row">
+        <button class="btn primary" onclick="checkout()">Finalizar compra</button>
+        <button class="btn ghost" onclick="clearCart()">Vaciar</button>
+      </div>
+      <p id="cartMsg" class="muted" style="margin-top:8px"></p>
+    </div>
+  </div>
+</section>
+
+<!-- -------------- BLOG / NOTICIAS -------------- -->
+<section id="blog" class="section">
+  <div class="blog-container">
+    
+    <!-- Banner destacado -->
+    <div class="featured-news">
+      <img src="https://media.licdn.com/dms/image/v2/D563DAQEnyJqoirDXKQ/image-scale_191_1128/image-scale_191_1128/0/1738342605325/exposolar_colombia_cover?e=2147483647&v=beta&t=2zpVsGC6CB3SIIJvRiYS16fgJ0U4Rhk0nlTpYqQtDbg" alt="ExpoSolar Colombia 2025" class="featured-img">
+      <div class="featured-content">
+        <h2>🌟 ExpoSolar Colombia 2025 llega por primera vez a Bogotá</h2>
+        <p>Del 16 al 18 de octubre, Corferias Bogotá albergará la feria líder en energía solar de América Latina, con 400 marcas expositoras y representantes de más de 35 países.</p>
+        <a class="btn-news" href="https://feriaexposolar.com/" target="_blank">Ver más detalles</a>
+      </div>
+    </div>
+
+    <!-- Título -->
+    <h2 class="blog-title">📰 Noticias Destacadas sobre Energía Solar en Colombia</h2>
+    <p class="blog-note">Eventos, Proyectos, Políticas y Impacto Social</p>
+
+    <!-- Contenedor de noticias -->
+    <div id="news-root"></div>
+  </div>
+</section>
+
+<!-- -------------- ESTILOS PARA NOTICIAS -------------- -->
+<style>
+  .blog-container { max-width:1200px; margin:0 auto; padding:20px; }
+  .blog-title { font-size:1.8rem; color:#0b2b13; margin-top:30px; }
+  .blog-note { color:#556b55; margin-bottom:20px; }
+
+  /* Banner destacado */
+  .featured-news { position:relative; margin-bottom:40px; border-radius:12px; overflow:hidden; box-shadow:0 6px 18px rgba(0,0,0,0.15);}
+  .featured-img { width:100%; height:320px; object-fit:cover; }
+  .featured-content { position:absolute; bottom:0; left:0; right:0; background:linear-gradient(180deg,transparent,rgba(0,0,0,0.8)); color:#fff; padding:20px; }
+  .featured-content h2 { margin:0 0 10px; font-size:1.6rem; }
+  .featured-content p { margin:0 0 15px; font-size:1rem; }
+  .btn-news { background:#0f8a3a; color:#fff; padding:8px 14px; border-radius:8px; text-decoration:none; font-weight:600; }
+  .btn-news:hover { background:#0a6f2f; }
+
+  /* Categorías y tarjetas */
+  .news-category { margin:28px 0 12px; }
+  .news-cat-pill { background:#0f8a3a; color:#fff; padding:6px 12px; border-radius:999px; font-weight:700; display:inline-block; }
+  .news-grid { display:grid; gap:16px; margin-top:12px; }
+  @media(min-width:900px){ .news-grid{ grid-template-columns: repeat(3,1fr); } }
+  .news-card { background:#fff; border:1px solid #ddd; border-radius:10px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.05); display:flex; flex-direction:column;}
+  .news-card img { width:100%; height:160px; object-fit:cover; }
+  .news-card .body { padding:15px; display:flex; flex-direction:column; gap:10px; }
+  .news-card h4 { margin:0; font-size:1rem; color:#083216; }
+  .news-card p { margin:0; font-size:0.9rem; color:#444; flex:1; }
+  .news-card a { margin-top:auto; align-self:flex-start; }
+</style>
+
+<!-- -------------- SCRIPT NOTICIAS -------------- -->
+<script>
+  const newsData = [
+    {
+      category: "Proyectos Destacados",
+      title: "Cundinamarca estrenará en 2026 parque solar Puerta de Oro",
+      description: "Con un avance del 71%, este proyecto abastecerá de energía limpia a 550.000 hogares y evitará la emisión de miles de toneladas de CO₂.",
+      url: "https://www.larepublica.co/economia/cundinamarca-estrenara-en-2026-parque-solar-puerta-de-oro-generara-700-gwh-al-ano-4211585",
+      img: "https://pbs.twimg.com/media/Gzbu_hNX0AAdniG?format=jpg&name=large"
+    },
+    {
+      category: "Proyectos Destacados",
+      title: "Colombia proyecta expansión solar con nuevas inversiones",
+      description: "Informe destaca 2,3 GW acumulados en 2024 y proyecciones de hasta 2,9 GW en 2025, con incentivos fiscales y comunidades energéticas.",
+      url: "https://www.pv-magazine-latam.com/2025/09/04/colombia-proyecta-expansion-solar-con-impulso-regulatorio-y-nuevas-inversiones/#:~:text=El%20documento%20Latin%20America%3A%20Solar,renovable%20alcanz%C3%B3%20los%202%2C376%20GW%2C",
+      img: "https://www.pv-magazine-latam.com/wp-content/uploads/sites/3/2025/09/alexander-gutierrez-6K2JYJEDurc-unsplash-1536x1152-1.jpg"
+    },
+    {
+      category: "Políticas Públicas",
+      title: "Gobierno impulsa transición energética con nuevo decreto LASolar",
+      description: "El decreto reduce tiempos de licenciamiento de 152 a 40 días, con criterios ambientales y participación comunitaria.",
+      url: "https://www.minambiente.gov.co/gobierno-impulsa-transicion-energetica-con-nuevo-decreto-para-licenciamiento-de-energia-solar/",
+      img: "https://www.minambiente.gov.co/wp-content/uploads/2025/07/ANLA.jpeg"
+    },
+    {
+      category: "Políticas Públicas",
+      title: "Ministra anuncia decreto con licenciamiento optimizado",
+      description: "La nueva norma simplificará los trámites para proyectos solares y eólicos, reduciendo tiempos en un 70%.",
+      url: "https://www.minambiente.gov.co/ministra-irene-velez-torres-anuncia-decreto-para-licenciamiento-de-energia-solar-con-diseno-optimizado-en-colombia/#:~:text=El%20decreto%20reglamentar%C3%A1%20la%20Licencia,tr%C3%A1mite%20frente%20al%20esquema%20tradicional.",
+      img: "https://www.minambiente.gov.co/wp-content/uploads/2025/09/fest.jpeg"
+    },
+    {
+      category: "Impacto Social",
+      title: "Colombia crecerá un 35 % en energías renovables este 2025",
+      description: "El Ministerio proyecta un aumento de capacidad gracias a incentivos fiscales, avances tecnológicos y mayor conciencia ambiental.",
+      url: "https://es.atlasrenewableenergy.com/perspectivas-y-tendencias-del-panorama-energetico-colombiano/#:~:text=De%20acuerdo%20a%20las%20expectativas,6%2C8%20millones%20de%20colombianos.",
+      img: "https://es.atlasrenewableenergy.com/wp-content/uploads/castleberry123_planta_solar_renovable_grande_gran_escala_que_in_e503948d-279e-4b09-bb3e-09bf25644b0c-1024x423.png"
+    },
+    {
+      category: "Impacto Social",
+      title: "Energía solar ilumina 171 hogares rurales en Valle del Cauca",
+      description: "Una iniciativa comunitaria llevó energía solar a zonas que dependían de velas y lámparas de gasolina.",
+      url: "https://caracol.com.co/2025/08/26/energia-solar-ilumina-171-hogares-rurales-en-el-valle-del-cauca-y-mejora-su-calidad-de-vida/",
+      img: "https://caracol.com.co/resizer/v2/JVHCOOESXZBZXMTJ7KHCTYLASY.png?auth=6e2081c3a70daf51ccd2efb2cbf687a340ffc9b002a22bdd1b5dc4f091874b4c&width=768&height=576&quality=70&smart=true"
+    },
+    {
+      category: "Impacto Social",
+      title: "Programa Colombia Solar beneficia a 2.000 familias",
+      description: "Familias de bajos ingresos ahora pagan $0 en recibos de energía eléctrica, reduciendo costos y emisiones.",
+      url: "https://www.minenergia.gov.co/es/sala-de-prensa/noticias-index/colombia-supera-3-gigavatios-energias-limpias-matriz-energetica/#:~:text=Se%20puso%20en%20marcha%20el,%241.800%20millones%20para%20los%20hogares.",
+      img: "https://www.minenergia.gov.co/media/images/Colombia_supera_los_3_gigavatios_de_energias_li.original.jpg"
+    }
+  ];
+
+  function renderNews() {
+    const root = document.getElementById('news-root');
+    root.innerHTML = '';
+    const categories = [...new Set(newsData.map(n => n.category))];
+    categories.forEach(cat => {
+      // título de categoría
+      const catDiv = document.createElement('div');
+      catDiv.className = 'news-category';
+      catDiv.innerHTML = `<div class="news-cat-pill">${cat}</div>`;
+      root.appendChild(catDiv);
+
+      // grid de noticias
+      const grid = document.createElement('div');
+      grid.className = 'news-grid';
+      newsData.filter(n => n.category === cat).forEach(n => {
+        const card = document.createElement('article');
+        card.className = 'news-card';
+        card.innerHTML = `
+          <img src="${n.img}" alt="${n.title}">
+          <div class="body">
+            <h4>${n.title}</h4>
+            <p>${n.description}</p>
+            <a class="btn-news" href="${n.url}" target="_blank">Leer más</a>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      root.appendChild(grid);
+    });
+  }
+  renderNews();
+</script>
+
+
+<!-- FAQ -->
+<section id="faq" class="section">
+  <div class="container">
+    <h2>Preguntas frecuentes</h2>
+    <div class="faq" style="margin-top:12px">
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">¿Cuánto dura un panel solar?</button>
+        <div class="faq-a">La vida útil típica es de 25–30 años, con garantías de producción escalonadas.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">¿Qué pasa si está nublado o llueve?</button>
+        <div class="faq-a">La generación baja, pero no se detiene. El dimensionamiento considera la radiación local.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">¿Necesito baterías?</button>
+        <div class="faq-a">No siempre. Para autoconsumo diurno con red disponible, puede no ser necesario. Son útiles para respaldo o zonas no interconectadas.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">¿Cómo calculan el ahorro?</button>
+        <div class="faq-a">En modo Básico asumimos 60% de sustitución; en Avanzado usamos capacidad (kW) × HSP × 30 días × % autoconsumo × tarifa.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section id="contacto" class="section">
+  <div class="container">
+    <h2>Contacto</h2>
+    <div class="grid cols-2" style="margin-top:12px">
+      <div class="box">
+        <form onsubmit="enviarMensaje(event)">
+          <label>Nombre</label>
+          <input type="text" id="cNombre" required>
+          <label>Correo</label>
+          <input type="email" id="cCorreo" required>
+          <label>Mensaje</label>
+          <textarea id="cMensaje" rows="5" style="width:100%; padding:10px; border:1px solid #cfcfcf; border-radius:10px" required></textarea>
+          <button class="btn primary" type="submit">Enviar</button>
+        </form>
+        <p id="contactoOut" class="muted" style="margin-top:8px"></p>
+      </div>
+      <div class="box">
+        <h3>Datos</h3>
+        <p>📍 Bucaramanga, Colombia</p>
+        <p>📧 contacto@superflash.com.co</p>
+        <p class="muted">Respondemos muy rápido. (Prototipo)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>© 2025 SuperFlash — Energía solar para todos</footer>
+
+<script>
+  // ===== NAV / TABS =====
+  const panels = ["inicio","sobre","calculadora","juego","productos","blog","faq","contacto"];
+  function showTab(tab){
+    panels.forEach(id=>{
+      document.getElementById(id).classList.toggle('active', id===tab);
+      document.querySelectorAll('.tablink').forEach(btn=> btn.classList.toggle('active', btn.dataset.tab===tab));
+    });
+    history.replaceState(null,'','#'+tab);
+    document.getElementById('tabs').classList.remove('show');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  document.querySelectorAll('.tablink').forEach(b=> b.addEventListener('click', ()=> showTab(b.dataset.tab)));
+  // Deep link
+  window.addEventListener('load', ()=>{
+    const target = location.hash?.replace('#','') || 'inicio';
+    if(panels.includes(target)) showTab(target);
+  });
+  // Hamburger
+  document.getElementById('hamb').addEventListener('click', ()=> document.getElementById('tabs').classList.toggle('show'));
+  // Atajos
+  document.querySelectorAll('[data-goto]').forEach(a=>{
+    a.addEventListener('click', e=>{
+      e.preventDefault();
+      const t = a.getAttribute('data-goto');
+      if(panels.includes(t)) showTab(t);
+    });
+  });
+
+  // ===== CALCULADORA =====
+  const basico = document.getElementById('basico');
+  const avanzado = document.getElementById('avanzado');
+  document.getElementById('toggleModo').addEventListener('click', ()=>{
+    const isBasic = basico.style.display !== 'none';
+    basico.style.display = isBasic ? 'none' : 'block';
+    avanzado.style.display = isBasic ? 'block' : 'none';
+    document.getElementById('toggleModo').textContent = isBasic ? 'Cambiar a Básico' : 'Cambiar a Avanzado';
+  });
+
+  function calcularBasico(){
+    const consumo = Number(document.getElementById('consumoMes').value);
+    const tarifa = Number(document.getElementById('tarifaKwh').value);
+    const out = document.getElementById('salidaBasico');
+    if(consumo>0 && tarifa>0){
+      const sustitucion = 0.60;
+      const kwhAhorrados = consumo * sustitucion;
+      const ahorroCOP = kwhAhorrados * tarifa;
+      const sistemaSugeridoKw = Math.max(0.5, (kwhAhorrados/30) / 4.5); // HSP aprox 4.5
+      out.innerHTML = `
+        <b>Ahorro mensual:</b> $${ahorroCOP.toLocaleString('es-CO')} COP<br>
+        <b>kWh evitados/mes:</b> ${kwhAhorrados.toFixed(1)} kWh<br>
+        <b>Sistema sugerido:</b> ${sistemaSugeridoKw.toFixed(1)} kW (aprox., HSP=4.5)
+      `;
+    } else {
+      out.textContent = 'Ingresa consumo y tarifa válidos.';
+    }
+  }
+
+  function calcularAvanzado(){
+    const kw = Number(document.getElementById('capacidadKw').value);
+    const hsp = Number(document.getElementById('hsp').value);
+    const autoc = Math.min(100, Math.max(0, Number(document.getElementById('autoconsumo').value))) / 100;
+    const tarifa = Number(document.getElementById('tarifaKwh2').value);
+    const out = document.getElementById('salidaAvanzado');
+
+    if(kw>0 && hsp>0 && tarifa>0){
+      const genMensual = kw * hsp * 30; // kWh/mes
+      const kwhAutoc = genMensual * autoc;
+      const ahorroCOP = kwhAutoc * tarifa;
+      out.innerHTML = `
+        <b>Generación mensual estimada:</b> ${genMensual.toFixed(0)} kWh<br>
+        <b>Autoconsumo:</b> ${kwhAutoc.toFixed(0)} kWh/mes (${(autoc*100).toFixed(0)}%)<br>
+        <b>Ahorro mensual:</b> $${ahorroCOP.toLocaleString('es-CO')} COP
+      `;
+    } else {
+      out.textContent = 'Completa capacidad, HSP y tarifa.';
+    }
+  }
+
+  // ===== JUEGO (Instalador Solar) =====
+  function simularJuego(){
+    const [ciudad, hspStr] = document.getElementById('ciudad').value.split('|');
+    const hsp = Number(hspStr);
+    const orient = document.getElementById('orientacion').value;
+    const inc = Number(document.getElementById('inclinacion').value);
+    const sombra = document.getElementById('sombra').value;
+    const size = Number(document.getElementById('sizeKw').value);
+    const out = document.getElementById('juegoOut');
+    const scoreEl = document.getElementById('puntajeJuego');
+
+    if(!(size>0)){ out.textContent = 'Ingresa el tamaño del sistema (kW).'; scoreEl.textContent=''; return; }
+
+    // Factores simples para puntaje (aproximación lúdica)
+    let factorOrient = 0.9;
+    if(orient==='Sur') factorOrient = 1.0;
+    if(orient==='Este' || orient==='Oeste') factorOrient = 0.94;
+    if(orient==='Norte') factorOrient = 0.85;
+
+    const latBga = 7; // ~Bucaramanga
+    const difInc = Math.abs(inc - latBga);
+    let factorInc = 1 - Math.min(difInc/30, 0.25); // penaliza diferencia con la latitud (~máx -25%)
+
+    let factorSombra = 1.0;
+    if(sombra==='Medio') factorSombra = 0.9;
+    if(sombra==='Alto') factorSombra = 0.75;
+
+    const genMensual = size * hsp * 30 * factorOrient * factorInc * factorSombra;
+    // Puntaje (0-100) basado en eficiencia relativa
+    const base = size * hsp * 30; // sin pérdidas
+    const eficiencia = base ? (genMensual / base) : 0;
+    const score = Math.round(eficiencia * 100);
+
+    out.innerHTML = `
+      <b>Ciudad:</b> ${ciudad} — HSP: ${hsp}<br>
+      <b>Generación estimada:</b> ${genMensual.toFixed(0)} kWh/mes<br>
+      <span class="muted">Orientación=${orient} · Inclinación=${inc}° · Sombreado=${sombra}</span>
+    `;
+    scoreEl.textContent = `Puntaje: ${score}/100`;
+  }
+
+  // ===== PRODUCTOS / CARRITO =====
+  let cart = [];
+  function addCart(nombre, precio){
+    cart.push({nombre, precio});
+    renderCart();
+  }
+  function renderCart(){
+    const ul = document.getElementById('carrito');
+    const totalEl = document.getElementById('totalCart');
+    ul.innerHTML = '';
+    let total = 0;
+    cart.forEach((it, i)=>{
+      total += it.precio;
+      const li = document.createElement('li');
+      li.innerHTML = `<span>${it.nombre} — $${it.precio.toLocaleString('es-CO')}</span>
+                      <button class="btn ghost" onclick="delItem(${i})">Eliminar</button>`;
+      ul.appendChild(li);
+    });
+    totalEl.textContent = total.toLocaleString('es-CO');
+  }
+  function delItem(i){ cart.splice(i,1); renderCart(); }
+  function clearCart(){ cart=[]; renderCart(); }
+  function checkout(){
+    const msg = document.getElementById('cartMsg');
+    if(cart.length===0){ msg.textContent='Tu carrito está vacío.'; return; }
+    msg.textContent='¡Gracias! Simularemos tu pedido por correo. (Prototipo)';
+    clearCart();
+  }
+
+  // ===== FAQ =====
+  function toggleFaq(btn){
+    const item = btn.closest('.faq-item');
+    item.classList.toggle('active');
+  }
+
+  // ===== CONTACTO =====
+  function enviarMensaje(e){
+    e.preventDefault();
+    const n = document.getElementById('cNombre').value.trim();
+    const c = document.getElementById('cCorreo').value.trim();
+    const m = document.getElementById('cMensaje').value.trim();
+    const out = document.getElementById('contactoOut');
+    if(!n || !c || !m){ out.textContent='Completa todos los campos.'; return; }
+    out.textContent='¡Mensaje enviado! Te contactaremos muy pronto. (Simulación)';
+    e.target.reset();
+  }
+</script>
+</body>
+</html>
